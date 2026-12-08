@@ -122,8 +122,7 @@ dsh plugin --profile web add github:cell-xy/dsh-milvus-cn-improve#packages/dsh-m
 
 ## 截图
 
-> 以下截图均来自真实使用（DSH Windows 桌面端）。第 4 张是在界面中文化之前拍摄的，
-> 但它是国内向量模型可选的最佳证据。
+> 以下截图均来自真实使用（DSH Windows 桌面端）。
 
 <img src="docs/screenshots/screenshot-1.png" width="820" alt="引用知识库面板：选择集合、一键引用到本对话" />
 
@@ -131,7 +130,7 @@ dsh plugin --profile web add github:cell-xy/dsh-milvus-cn-improve#packages/dsh-m
 
 <img src="docs/screenshots/screenshot-2.png" width="820" alt="输入框工具行的「知识库」按钮（绿点表示已引用）" />
 
-<img src="docs/screenshots/screenshot-4.png" width="820" alt="语义检索设置：百炼 / 智谱 / 硅基流动 / Ollama 可选，BM25 与混合检索均 Ready" />
+<img src="docs/screenshots/screenshot-4.png" width="820" alt="中文设置卡：连接、集合、高级设置" />
 
 ------
 
