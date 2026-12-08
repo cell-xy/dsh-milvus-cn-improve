@@ -122,15 +122,16 @@ dsh plugin --profile web add github:cell-xy/dsh-milvus-cn-improve#packages/dsh-m
 
 ## 截图
 
+> 以下截图均来自真实使用（DSH Windows 桌面端）。第 4 张是在界面中文化之前拍摄的，
+> 但它是国内向量模型可选的最佳证据。
 
+<img src="docs/screenshots/screenshot-1.png" width="820" alt="引用知识库面板：选择集合、一键引用到本对话" />
 
-<img src="D:\Profile\RAG_test\dsh-milvus-cn-improve\docs\screenshots\插件截图1.png" style="zoom:50%;" />
+<img src="docs/screenshots/screenshot-3.png" width="820" alt="已引用状态：绿色 chip + 取消引用，输入框按钮转绿" />
 
-<img src="D:\Profile\RAG_test\dsh-milvus-cn-improve\docs\screenshots\插件截图2.png" style="zoom:50%;" />
+<img src="docs/screenshots/screenshot-2.png" width="820" alt="输入框工具行的「知识库」按钮（绿点表示已引用）" />
 
-<img src="D:\Profile\RAG_test\dsh-milvus-cn-improve\docs\screenshots\插件截图3.png" style="zoom:50%;" />
-
-<img src="D:\Profile\RAG_test\dsh-milvus-cn-improve\docs\screenshots\插件截图4.png" style="zoom:50%;" />
+<img src="docs/screenshots/screenshot-4.png" width="820" alt="语义检索设置：百炼 / 智谱 / 硅基流动 / Ollama 可选，BM25 与混合检索均 Ready" />
 
 ------
 
