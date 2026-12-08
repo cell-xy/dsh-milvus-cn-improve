@@ -122,8 +122,19 @@ dsh plugin --profile web add github:cell-xy/dsh-milvus-cn-improve#packages/dsh-m
 
 ## 截图
 
-> 待补：设置卡（中文）、检索能力面板、对话输入框的「知识库」按钮、引用后的绿色状态。
-> 放在 `docs/screenshots/` 下并在本段引用即可。
+
+
+<img src="D:\Profile\RAG_test\dsh-milvus-cn-improve\docs\screenshots\插件截图1.png" style="zoom:50%;" />
+
+<img src="D:\Profile\RAG_test\dsh-milvus-cn-improve\docs\screenshots\插件截图2.png" style="zoom:50%;" />
+
+<img src="D:\Profile\RAG_test\dsh-milvus-cn-improve\docs\screenshots\插件截图3.png" style="zoom:50%;" />
+
+<img src="D:\Profile\RAG_test\dsh-milvus-cn-improve\docs\screenshots\插件截图4.png" style="zoom:50%;" />
+
+------
+
+
 
 ## 能力分类
 
