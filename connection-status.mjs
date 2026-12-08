@@ -8,7 +8,7 @@ const missingProfile = (profileId, checkedAt) => ({
   profileId,
   checkedAt,
   state: 'blocked',
-  message: 'This profile is no longer configured.',
+  message: '该连接配置已不存在。',
 })
 
 function requestRecord(payload) {
@@ -120,8 +120,8 @@ export async function checkCollectionStatus({
       checkedAt: now(),
       state: 'ready',
       message: collections.length
-        ? `Found ${collections.length} collection${collections.length === 1 ? '' : 's'}.`
-        : 'Connected, but this database has no collections.',
+        ? `找到 ${collections.length} 个集合。`
+        : '已连接，但该数据库里没有集合。',
       collections,
     }
   }
@@ -140,7 +140,7 @@ export async function checkCollectionStatus({
         profileId: profile.id,
         checkedAt: now(),
         state: 'ready',
-        message: `Inspected ${inspected.collection.name}.`,
+        message: `已检查 ${inspected.collection.name}。`,
         collections,
         requestedCollection: request.collection,
         collection: safeCollection(inspected.collection, settings, profile),

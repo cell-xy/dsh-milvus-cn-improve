@@ -1,9 +1,9 @@
 import { HttpClient } from '@zilliz/milvus2-sdk-node'
 import { sdkDatabase } from './sdk-database.mjs'
 
-const READY = 'Connected to Milvus.'
-const UNAVAILABLE_CREDENTIAL = 'The configured credential is unavailable.'
-const CONNECTION_FAILURE = 'Could not connect to or authenticate with this Milvus profile.'
+const READY = '已连接到 Milvus。'
+const UNAVAILABLE_CREDENTIAL = '配置的凭据不可用。'
+const CONNECTION_FAILURE = '无法连接或通过该 Milvus 配置的认证。'
 
 /**
  * Perform the smallest real host-side connectivity probe.

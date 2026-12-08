@@ -1,9 +1,9 @@
 import { createEmbeddingProvider } from './embedding-provider.mjs'
 import { embeddingProbeDimension } from './embedding-models.mjs'
 
-const READY = 'Connected to the embedding provider.'
-const UNAVAILABLE_CREDENTIAL = 'The configured embedding API key is unavailable.'
-const CONNECTION_FAILURE = 'Could not authenticate with or call this embedding provider profile.'
+const READY = '已连接到向量模型提供方。'
+const UNAVAILABLE_CREDENTIAL = '配置的向量模型 API Key 不可用。'
+const CONNECTION_FAILURE = '无法通过该向量模型配置的认证，或调用失败。'
 
 /** Run one minimal host-side embedding request and return only safe status. */
 export async function checkEmbeddingProfile(profile, {
