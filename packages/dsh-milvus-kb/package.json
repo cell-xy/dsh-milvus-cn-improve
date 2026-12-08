@@ -1,0 +1,30 @@
+{
+  "name": "dsh-milvus-kb",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cite a Milvus knowledge base from the DSH composer",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@zilliz/milvus2-sdk-node": "*"
+  },
+  "peerDependenciesMeta": {
+    "@zilliz/milvus2-sdk-node": {
+      "optional": true
+    }
+  },
+  "license": "Apache-2.0"
+}

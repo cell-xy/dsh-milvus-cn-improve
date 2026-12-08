@@ -1,0 +1,14 @@
+# dsh-milvus-kb bundle patch.
+#
+# Intentionally empty: the loader entry for this package is inserted by the
+# profile's own patch layer (`<profile>/cordis.patch.yml`), because that layer
+# is hot-reloaded and proved to be the working wiring on this machine:
+#
+#   - insert:
+#       - id: dsh-milvus-kb
+#         name: 'dsh-milvus-kb'
+#
+# Keeping an identical `insert` row here as well would insert the same entry id
+# twice once the bundle layer and the profile layer are composed together.
+# `dsh.bundle.patch` must still point at a file, hence the empty list.
+[]

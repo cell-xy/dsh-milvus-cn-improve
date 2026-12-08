@@ -1,0 +1,26 @@
+dsh-milvus-cn-improve
+Copyright 2026 dsh-milvus-cn-improve contributors
+
+This product is a modified fork of Milvus for DSH (@zilliz/dsh-milvus 0.1.5,
+Copyright Zilliz, Apache-2.0). See LICENSE for the full Apache License 2.0 text.
+
+Changes from upstream (Apache-2.0 §4(b) modification notice):
+
+  * session-binding.mjs
+      Replaced the session-scoped WeakMap binding with a stateless resolver.
+      Upstream adopted the active profile only while a session had no
+      `user/message` event yet and failed closed forever afterwards, which made
+      every tool answer `profile_unavailable` in resumed or racing sessions.
+      The resolver now reads, in order: MILVUS_ENDPOINT environment variables, an
+      optional JSON config file, then the DSH settings active profile.
+
+  * index.mjs
+      Dropped the `agent/created` binding hook and resolve the target per tool
+      call instead of per session.
+
+  * embedding-models.mjs, embedding-provider.mjs, client.js
+      Added China-region embedding providers (AI DashScope / 智谱 BigModel /
+      SiliconFlow / local Ollama) to both the host catalog and the browser
+      catalog, with OpenAI-compatible request factories.
+
+All upstream files not listed above are unchanged.

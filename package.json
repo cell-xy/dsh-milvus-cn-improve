@@ -1,0 +1,90 @@
+{
+  "name": "dsh-milvus-cn-improve",
+  "version": "0.1.0",
+  "description": "Milvus for DSH（中文本地化分支）：去掉会话绑定、支持国内向量模型、中文界面与中文知识库引用",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cell-xy/dsh-milvus-cn-improve.git"
+  },
+  "homepage": "https://github.com/cell-xy/dsh-milvus-cn-improve",
+  "bugs": {
+    "url": "https://github.com/cell-xy/dsh-milvus-cn-improve/issues"
+  },
+  "files": [
+    "index.mjs",
+    "profile-settings.mjs",
+    "embedding-models.mjs",
+    "embedding-provider.mjs",
+    "embedding-check.mjs",
+    "connection-check.mjs",
+    "connection-status.mjs",
+    "milvus-transport.mjs",
+    "retrieval-schema.mjs",
+    "retrieval-capabilities.mjs",
+    "milvus-tools.mjs",
+    "session-binding.mjs",
+    "sdk-database.mjs",
+    "client.js",
+    "cordis.patch.yml",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "milvus",
+    "rag",
+    "bm25",
+    "vector-database",
+    "chinese"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.2.0-rc.2 <1.0.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@zilliz/milvus2-sdk-node": "3.0.4"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-client-connection": "*",
+    "@deepseek-ai/dsh-credentials": "*",
+    "@deepseek-ai/dsh-settings": "*",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-client-connection": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-credentials": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-settings": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  }
+}

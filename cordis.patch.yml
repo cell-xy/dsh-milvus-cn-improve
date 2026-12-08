@@ -1,0 +1,12 @@
+# dsh-milvus-cn-improve bundle patch: inserts the plugin into a DSH profile's tree.
+#
+# The row must live inside an `insert:` list. A bare `- id: ...` row is an
+# id-targeted *override* of an existing entry, so it silently does nothing while
+# the entry does not exist yet.
+#
+# `name` must equal the npm package name: the cordis loader imports the row's
+# name, so a published install resolves `dsh-milvus-cn-improve` and a local install links
+# the checkout under the same name.
+- insert:
+    - id: dsh-milvus-cn-improve
+      name: 'dsh-milvus-cn-improve'
