@@ -1,6 +1,6 @@
 {
   "name": "dsh-milvus-cn-improve",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Milvus for DSH（中文本地化分支）：去掉会话绑定、支持国内向量模型、中文界面与中文知识库引用",
   "type": "module",
   "main": "./index.mjs",
