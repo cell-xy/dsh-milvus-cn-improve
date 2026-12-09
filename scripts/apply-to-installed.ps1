@@ -1,4 +1,4 @@
-# Re-apply the dsh-milvus-cn-improve sources to an installed plugin directory.
+﻿# Re-apply the dsh-milvus-cn-improve sources to an installed plugin directory.
 #
 # Superseded the old version that copied from a stale `patched/` snapshot: that
 # snapshot held the pre-localization client.js, so running it silently rolled the
@@ -6,11 +6,15 @@
 # The repository is now the single source of truth.
 [CmdletBinding()]
 param(
-  [string]$Source = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dsh-milvus-cn-improve'),
-  [string]$PluginDir = (Join-Path $env:USERPROFILE '.dsh\profiles\desktop\node_modules\@zilliz\dsh-milvus')
+  [string]$Source,
+  [string]$PluginDir
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Defaults resolve here: $PSScriptRoot is empty while param() binds in PowerShell 5.1.
+if (-not $Source) { $Source = Join-Path (Split-Path -Parent $PSScriptRoot) 'dsh-milvus-cn-improve' }
+if (-not $PluginDir) { $PluginDir = Join-Path $env:USERPROFILE '.dsh\profiles\desktop\node_modules\@zilliz\dsh-milvus' }
 
 # Every file this branch actually modifies. Everything else stays upstream.
 $Files = @(
