@@ -1,6 +1,6 @@
 /* Browser half of Milvus for DSH. React is supplied by dsh's module loader. */
 globalThis.__ModuleLoader__.load({
-  id: '@zilliz/dsh-milvus',
+  id: 'dsh-milvus-cn-improve',
   factory: (require) => {
     const React = require('react')
     const h = React.createElement
@@ -898,7 +898,7 @@ globalThis.__ModuleLoader__.load({
       if (typeof document === 'undefined') return
       ctx.effect(() => {
         const tag = document.createElement('style')
-        tag.dataset.plugin = 'dsh-milvus'
+        tag.dataset.plugin = 'dsh-milvus-cn-improve'
         tag.textContent = '.dsh-milvus-card{list-style:none;border:1px solid var(--dsw-alias-border-l2,#ccc);border-radius:10px;padding:18px}.dsh-milvus-card h3{margin:0}.dsh-milvus-card h4{margin:0}.dsh-milvus-card h5{font-size:13px;margin:0 0 8px}.dsh-milvus-intro,.dsh-milvus-hint{color:var(--dsw-alias-label-tertiary,#666);font-size:12px;line-height:1.5}.dsh-milvus-section{border-top:1px solid var(--dsw-alias-border-l2,#ddd);margin-top:18px;padding-top:16px}.dsh-milvus-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dsh-milvus-summary{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:13px}.dsh-milvus-summary span{color:var(--dsw-alias-label-tertiary,#666)}.dsh-milvus-summary-inline{align-items:center;flex-direction:row;justify-content:space-between}.dsh-milvus-pill{border-radius:999px;background:var(--dsw-alias-bg-layer-2,#eee);font-size:11px;padding:3px 8px}.dsh-milvus-pill[data-state=ready]{background:#e7f7ed;color:#15703d}.dsh-milvus-pill[data-state=blocked]{background:#fdecec;color:#b42318}.dsh-milvus-field{display:flex;flex-direction:column;gap:5px;margin-top:12px}.dsh-milvus-label{font-size:13px;font-weight:600}.dsh-milvus-field input,.dsh-milvus-field select,.dsh-milvus-row>select{box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--dsw-alias-border-l2,#aaa);border-radius:6px;background:transparent;color:inherit}.dsh-milvus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.dsh-milvus-row{display:flex;gap:8px;align-items:center}.dsh-milvus-grow{flex:1}.dsh-milvus-actions{margin-top:14px;flex-wrap:wrap}.dsh-milvus-card button{padding:7px 10px}.dsh-milvus-link-button{margin-top:12px}.dsh-milvus-error{color:#b42318;font-size:13px}.dsh-milvus-capabilities{display:flex;flex-direction:column;margin-top:10px}.dsh-milvus-capability{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;border-top:1px solid var(--dsw-alias-border-l2,#eee);padding:11px 2px}.dsh-milvus-capability:first-child{border-top:0}.dsh-milvus-capability-icon{font-weight:700;text-align:center}.dsh-milvus-capability[data-state=ready] .dsh-milvus-capability-icon{color:#15703d}.dsh-milvus-capability[data-state=ambiguous] .dsh-milvus-capability-icon{color:#b25e09}.dsh-milvus-capability-copy{display:flex;flex-direction:column;font-size:13px}.dsh-milvus-capability-copy span{color:var(--dsw-alias-label-tertiary,#666);font-size:12px;margin-top:2px}.dsh-milvus-subpanel{border:1px solid var(--dsw-alias-border-l2,#ddd);border-radius:8px;margin-top:12px;padding:14px}.dsh-milvus-advanced{border-top:1px solid var(--dsw-alias-border-l2,#ddd);margin-top:18px;padding-top:14px}.dsh-milvus-advanced>summary{cursor:pointer;display:flex;flex-direction:column;font-size:13px;list-style-position:inside}.dsh-milvus-advanced>summary span{color:var(--dsw-alias-label-tertiary,#666);font-size:11px;font-weight:400;margin-top:2px}.dsh-milvus-advanced-body{margin-top:12px}.dsh-milvus-advanced-empty{margin:12px 0}.dsh-milvus-subsection{border-top:1px solid var(--dsw-alias-border-l2,#eee);padding-top:14px;margin-top:14px}.dsh-milvus-danger{margin-bottom:2px}@media(max-width:600px){.dsh-milvus-grid{grid-template-columns:1fr}.dsh-milvus-capability{grid-template-columns:22px 1fr}.dsh-milvus-capability-action{grid-column:2}.dsh-milvus-summary-inline{align-items:flex-start;flex-direction:column}}'
         document.head.appendChild(tag)
         return () => tag.remove()
@@ -906,7 +906,7 @@ globalThis.__ModuleLoader__.load({
     }
 
     return {
-      name: 'dsh-milvus',
+      name: 'dsh-milvus-cn-improve',
       inject: ['slots', 'remote', 'remote.credentials', 'configForms'],
       apply(ctx) {
         const statusApi = {
@@ -933,7 +933,7 @@ globalThis.__ModuleLoader__.load({
         installStyles(ctx)
         ctx.effect(() => ctx.remote.$on('credentials/updated', (ref) => controller.refreshCredential(ref)), 'dsh-milvus: credential status refresh')
         ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
-          name: 'plugins.bundle.config', key: '@zilliz/dsh-milvus', inject: () => ({ controller }),
+          name: 'plugins.bundle.config', key: 'dsh-milvus-cn-improve', inject: () => ({ controller }),
         }, MilvusSettingsCard))
       },
     }
