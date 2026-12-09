@@ -1,5 +1,7 @@
 # dsh-milvus-cn-improve
 
+[![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/cell-xy/dsh-milvus-cn-improve)
+
 **Milvus for DSH 的中文本地化分支**：修掉上游会让所有工具报错的会话绑定缺陷，补上国内向量模型，界面改为中文，并附赠一个「在对话框里引用知识库」的插件。
 
 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
