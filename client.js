@@ -4,7 +4,7 @@ globalThis.__ModuleLoader__.load({
   factory: (require) => {
     const React = require('react')
     const h = React.createElement
-    const SETTINGS_NAMESPACE = 'dsh-milvus'
+    const SETTINGS_NAMESPACE = 'dsh-milvus-cn-improve'
     const STATUS_ROUTE = '/api/dsh-milvus.status'
 
     const defaultIdentity = (kind) => kind === 'zilliz-cloud'

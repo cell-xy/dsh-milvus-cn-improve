@@ -7,11 +7,12 @@ import { ProfileSettingsConfig, snapshotProfileSettings } from './profile-settin
 import { resolveMilvusProfile } from './session-binding.mjs'
 
 /** Host half of the Milvus for DSH bundle. */
-export const name = 'dsh-milvus'
+export const name = 'dsh-milvus-cn-improve'
 
 // This namespace is the stable join key between the host-side settings
-// registration and the dsh Web settings card.
-export const MILVUS_SETTINGS_NAMESPACE = 'dsh-milvus'
+// registration and the dsh Web settings card. It must equal the loader entry id,
+// which is the package name.
+export const MILVUS_SETTINGS_NAMESPACE = 'dsh-milvus-cn-improve'
 export { MILVUS_STATUS_ROUTE }
 
 // Settings contain only deployment facts. Tokens and passwords belong in dsh
