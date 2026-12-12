@@ -118,7 +118,7 @@ dsh plugin --profile web add github:cell-xy/dsh-milvus-cn-improve#packages/dsh-m
 | `embedding-models.mjs` | 新增四家国内向量模型的宿主目录 |
 | `embedding-provider.mjs` | 新增四家提供方的请求工厂 |
 | `client.js` | 新增国内提供方的下拉选项与维度规则；界面中文化 |
-| `packages/dsh-milvus-kb/` | 新增：对话输入框的知识库引用插件 |
+| `packages/dsh-milvus-kb/` | 新增：对话输入框的知识库引用插件，可同时挂载多个集合（上限 8 个） |
 
 其余文件与上游 `@zilliz/dsh-milvus` 0.1.5 完全一致。详见 [NOTICE](NOTICE)。
 

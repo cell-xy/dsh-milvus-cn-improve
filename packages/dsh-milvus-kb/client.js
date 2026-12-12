@@ -21,8 +21,9 @@ globalThis.__ModuleLoader__.load({
       collection: '',
       collectionsPhase: 'idle',
       collectionsMessage: '',
-      attached: '',
+      attached: [],
       attachMessage: '',
+      pending: false,
     }
     const listeners = new Set()
     const subscribe = (listener) => {
@@ -65,6 +66,9 @@ globalThis.__ModuleLoader__.load({
           '.dsh-kb-ghost{height:30px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-tertiary,#6b7280);font:inherit;font-size:12px;cursor:pointer}',
           '.dsh-kb-ghost:hover{background:var(--dsw-alias-bg-layer-2,#f2f3f5)}',
           '.dsh-kb-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#eefaf2;color:#166b3a;font-size:12px;font-weight:600}',
+          '.dsh-kb-chip-x{border:0;background:transparent;color:inherit;font:inherit;font-size:14px;line-height:1;padding:0 2px;cursor:pointer;opacity:.65}',
+          '.dsh-kb-chip-x:hover:not(:disabled){opacity:1}',
+          '.dsh-kb-chip-x:disabled{opacity:.3;cursor:not-allowed}',
           '.dsh-kb-divider{height:1px;background:var(--dsw-alias-border-l2,#eceef2);margin:2px 0}',
           '.dsh-kb-hint{color:var(--dsw-alias-label-tertiary,#6b7280);font-size:12px;line-height:1.6}',
           '.dsh-kb-error{color:#b42318;font-size:12px;line-height:1.5}',
@@ -121,12 +125,12 @@ globalThis.__ModuleLoader__.load({
         if (!payload.ok) throw new Error(payload.error?.message ?? '无法列出 collection')
         const list = Array.isArray(payload.value?.collections) ? payload.value.collections : []
         const preferred = payload.value?.defaultCollection ?? ''
-        // Keep an already attached collection selected: the status read and the
-        // list read race, and the attachment is the stronger signal.
-        const keep = state.attached && list.includes(state.attached) ? state.attached : undefined
+        // Only offer collections that are not attached yet, and prefer the
+        // configured default while it is still available.
+        const available = list.filter((name) => !state.attached.includes(name))
         patch({
           collections: list,
-          collection: keep ?? (list.includes(preferred) ? preferred : (list[0] ?? '')),
+          collection: available.includes(preferred) ? preferred : (available[0] ?? ''),
           collectionsPhase: 'done',
           collectionsMessage: list.length ? '' : '这个 Milvus 实例里没有 collection。',
         })
@@ -156,8 +160,10 @@ globalThis.__ModuleLoader__.load({
       try {
         const payload = await post({ action: 'status', sessionId })
         if (!payload.ok) return
-        const attached = typeof payload.value?.attached === 'string' ? payload.value.attached : ''
-        patch(attached ? { attached, collection: attached } : { attached: '' })
+        const attached = Array.isArray(payload.value?.attached)
+          ? payload.value.attached.filter((name) => typeof name === 'string' && name)
+          : []
+        patch({ attached })
       } catch {
         // Status is advisory; attaching still works when this read fails.
       }
@@ -165,27 +171,48 @@ globalThis.__ModuleLoader__.load({
 
     async function attach(sessionId, collection) {
       if (!sessionId || !collection) return
+      const wasEmpty = state.attached.length === 0
+      patch({ pending: true, attachMessage: '' })
       try {
         const payload = await post({ action: 'attach', sessionId, collection })
         if (!payload.ok) throw new Error(payload.error?.message ?? '挂载失败')
-        patch({ attached: payload.value?.attached ?? collection, attachMessage: '' })
-        // The trigger turns green, which is the confirmation; no need to keep the
-        // panel open once the attachment is committed.
-        close()
+        const attached = Array.isArray(payload.value?.attached) ? payload.value.attached : [collection]
+        // Move the dropdown on to the next collection that is still free.
+        const available = state.collections.filter((name) => !attached.includes(name))
+        patch({
+          attached,
+          pending: false,
+          attachMessage: '',
+          collection: available[0] ?? '',
+          result: undefined,
+          phase: 'idle',
+          message: '',
+        })
+        // The first citation is confirmed by the green trigger and closes the
+        // panel; further ones keep it open so several can be added in a row.
+        if (wasEmpty) close()
       } catch (error) {
-        patch({ attached: '', attachMessage: error instanceof Error ? error.message : String(error) })
+        patch({ pending: false, attachMessage: error instanceof Error ? error.message : String(error) })
       }
     }
 
-    async function detach(sessionId) {
+    async function detach(sessionId, collection) {
       if (!sessionId) return
+      patch({ pending: true, attachMessage: '' })
       try {
-        const payload = await post({ action: 'detach', sessionId })
+        const payload = await post({ action: 'detach', sessionId, ...(collection ? { collection } : {}) })
         if (!payload.ok) throw new Error(payload.error?.message ?? '取消挂载失败')
-        patch({ attached: '', attachMessage: '' })
-        close()
+        const attached = Array.isArray(payload.value?.attached) ? payload.value.attached : []
+        const available = state.collections.filter((name) => !attached.includes(name))
+        patch({
+          attached,
+          pending: false,
+          attachMessage: '',
+          collection: available.includes(state.collection) ? state.collection : (available[0] ?? ''),
+        })
+        if (!attached.length) close()
       } catch (error) {
-        patch({ attachMessage: error instanceof Error ? error.message : String(error) })
+        patch({ pending: false, attachMessage: error instanceof Error ? error.message : String(error) })
       }
     }
 
@@ -247,8 +274,10 @@ globalThis.__ModuleLoader__.load({
         type: 'button',
         className: 'dsh-kb-trigger',
         'data-open': String(current.open),
-        'data-attached': String(Boolean(current.attached)),
-        title: current.attached ? `已引用知识库 ${current.attached}` : '引用 Milvus 知识库',
+        'data-attached': String(current.attached.length > 0),
+        title: current.attached.length
+          ? `已引用 ${current.attached.length} 个知识库：${current.attached.join('、')}`
+          : '引用 Milvus 知识库',
         onClick: () => {
           if (current.open) {
             close()
@@ -263,7 +292,10 @@ globalThis.__ModuleLoader__.load({
       }, [
         h(KbIcon, { key: 'icon' }),
         h('span', { key: 'label' }, '知识库'),
-        current.attached ? h('span', { className: 'dsh-kb-dot', key: 'dot' }) : null,
+        current.attached.length ? h('span', { className: 'dsh-kb-dot', key: 'dot' }) : null,
+        current.attached.length > 1
+          ? h('span', { key: 'count', style: { fontSize: '11px', fontWeight: '600' } }, String(current.attached.length))
+          : null,
       ])
     }
 
@@ -290,6 +322,8 @@ globalThis.__ModuleLoader__.load({
       const hits = current.result?.hits ?? []
       const selected = hits.filter((_, index) => !current.excluded.includes(index))
       const citation = buildCitationText(current.result, current.excluded)
+      // Collections that can still be attached, in list order.
+      const available = current.collections.filter((name) => !current.attached.includes(name))
 
       return h('div', { className: 'dsh-kb-panel', role: 'dialog', 'aria-label': '引用知识库' }, [
         h('div', { className: 'dsh-kb-title', key: 'title' }, [
@@ -297,47 +331,56 @@ globalThis.__ModuleLoader__.load({
           h('button', { type: 'button', className: 'dsh-kb-close', key: 'close', onClick: close }, '关闭'),
         ]),
         h('div', { className: 'dsh-kb-field', key: 'collection-field' }, [
-          h('span', { className: 'dsh-kb-label', key: 'label' }, '知识库集合'),
+          h('span', { className: 'dsh-kb-label', key: 'label' },
+            `知识库集合（已引用 ${current.attached.length} / 最多 8 个）`),
           h('div', { className: 'dsh-kb-row', key: 'select-row' }, [
             h('select', {
               key: 'collection',
               value: current.collection,
-              disabled: current.collectionsPhase === 'loading',
-              onChange: (event) => {
-                const name = event.target.value
-                patch({ collection: name, result: undefined, phase: 'idle', message: '' })
-                attach(sessionId, name)
-              },
+              disabled: current.collectionsPhase === 'loading' || current.pending,
+              onChange: (event) => patch({ collection: event.target.value }),
             }, current.collectionsPhase === 'loading'
               ? [h('option', { key: 'loading' }, '读取 collection…')]
-              : current.collections.length
-                ? current.collections.map((name) => h('option', { value: name, key: name }, name))
-                : [h('option', { key: 'none' }, '没有可用 collection')]),
+              : available.length
+                ? available.map((name) => h('option', { value: name, key: name }, name))
+                : [h('option', { key: 'all' },
+                    current.collections.length ? '全部已引用' : '没有可用 collection')]),
+            h('button', {
+              type: 'button',
+              className: 'dsh-kb-primary',
+              key: 'attach-button',
+              disabled: current.pending || !current.collection || current.attached.includes(current.collection),
+              onClick: () => attach(sessionId, current.collection),
+            }, current.pending ? '处理中…' : '添加引用'),
           ]),
-          current.attached
-            ? h('div', { className: 'dsh-kb-row', key: 'attached' }, [
-                h('span', { className: 'dsh-kb-chip', key: 'chip' }, [
-                  h('span', { className: 'dsh-kb-dot', key: 'dot' }),
-                  h('span', { key: 'name' }, `已引用 ${current.attached}`),
-                ]),
-                h('span', { className: 'dsh-kb-hint', key: 'note' }, '模型回答前会先检索它'),
+          current.attached.length
+            ? h('div', { className: 'dsh-kb-row', key: 'attached' },
+              current.attached.map((name) => h('span', { className: 'dsh-kb-chip', key: name }, [
+                h('span', { className: 'dsh-kb-dot', key: 'dot' }),
+                h('span', { key: 'name' }, name),
                 h('button', {
                   type: 'button',
-                  className: 'dsh-kb-primary',
-                  key: 'detach',
+                  className: 'dsh-kb-chip-x',
+                  key: 'x',
+                  title: `取消引用 ${name}`,
+                  disabled: current.pending,
+                  onClick: () => detach(sessionId, name),
+                }, '×'),
+              ])))
+            : h('p', { className: 'dsh-kb-hint', key: 'empty-attach' },
+              '还没有引用集合。选一个集合后点「添加引用」，可以连续添加多个。'),
+          current.attached.length
+            ? h('div', { className: 'dsh-kb-row', key: 'attach-actions' }, [
+                h('button', {
+                  type: 'button',
+                  className: 'dsh-kb-ghost',
+                  key: 'clear',
+                  disabled: current.pending,
                   onClick: () => detach(sessionId),
-                }, '取消引用'),
+                }, '全部取消'),
+                h('span', { className: 'dsh-kb-hint', key: 'note' }, '模型回答前会先检索这些集合'),
               ])
-            : h('div', { className: 'dsh-kb-row', key: 'attach' }, [
-                h('button', {
-                  type: 'button',
-                  className: 'dsh-kb-primary',
-                  key: 'attach-button',
-                  disabled: !current.collection,
-                  onClick: () => attach(sessionId, current.collection),
-                }, '引用到本对话'),
-                h('span', { className: 'dsh-kb-hint', key: 'note' }, '引用后模型回答前会先检索这个集合'),
-              ]),
+            : null,
           current.attachMessage
             ? h('p', { className: 'dsh-kb-error', key: 'attach-message' }, current.attachMessage)
             : null,

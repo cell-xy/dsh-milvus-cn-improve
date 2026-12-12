@@ -21,6 +21,8 @@ const DEFAULTS = Object.freeze({
 
 const MAX_QUERY_CHARS = 2_000
 const MAX_LIMIT = 20
+/** Upper bound on attached collections per session: keeps the prompt bounded. */
+const MAX_ATTACHED = 8
 
 const text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : '')
 
@@ -252,17 +254,42 @@ function failure(message) {
   return { ok: false, error: { message } }
 }
 
-/** Prompt text injected for a session that has `collection` attached. */
-export function buildAttachInstructions(collection) {
+/**
+ * Prompt text injected for a session with one or more attached collections.
+ * Accepts a single name for backwards compatibility with older callers.
+ */
+export function buildAttachInstructions(collections) {
+  const list = (Array.isArray(collections) ? collections : [collections])
+    .map((name) => (typeof name === 'string' ? name.trim() : ''))
+    .filter(Boolean)
+  if (!list.length) return ''
+
+  const quoted = list.map((name) => `\`${name}\``).join('、')
   return [
-    `【知识库】本对话已挂载 Milvus 知识库集合 \`${collection}\`。`,
+    `【知识库】本对话已挂载 ${list.length} 个 Milvus 知识库集合：${quoted}。`,
     '',
-    '回答与知识库内容相关的问题前，先调用 milvus_text_search 检索该集合：',
-    `- collection: ${collection}`,
+    '回答与知识库内容相关的问题前，先用 milvus_text_search 检索相关的集合（每个可能相关的集合分别检索一次）：',
+    '- collection：填上面列出的集合名之一，不要猜其它名字。',
     '- query：用空格分隔的中文关键词（例如「稀疏向量 稠密向量」）。这套 schema 的分析器不切词，整句常常零命中。',
+    '- limit：按需取 3~5 条即可。',
     '',
-    '把命中的片段作为回答依据，并在引用处标注序号；没有相关命中时明确说明，不要编造。',
+    '综合所有命中片段回答，并在引用处标注序号与来源集合；某个集合没有相关命中时如实说明，不要编造。',
   ].join('\n')
+}
+
+/** Read one session's attachments as a normalized, deduplicated name list. */
+function attachedOf(sessions, sessionId) {
+  const raw = sessions.get(sessionId)
+  if (!Array.isArray(raw)) return []
+  return raw.filter((name) => typeof name === 'string' && name)
+}
+
+/** Store one session's attachments, deleting the entry when it becomes empty. */
+function setAttached(sessions, sessionId, names) {
+  const unique = [...new Set(names.filter((name) => typeof name === 'string' && name))]
+  if (unique.length) sessions.set(sessionId, unique)
+  else sessions.delete(sessionId)
+  return unique
 }
 
 /** Authenticated Fetch handler for the composer's knowledge-base actions. */
@@ -302,19 +329,27 @@ export function createKbFetchHandler(options = {}) {
         const sessionId = text(body.sessionId)
         if (!sessionId) return json(400, failure('sessionId is required to attach a knowledge base.'))
         const collection = text(body.collection) || search.config.collection
-        sessions.set(sessionId, collection)
-        return json(200, { ok: true, value: { attached: collection } })
+        const current = attachedOf(sessions, sessionId)
+        if (!current.includes(collection) && current.length >= MAX_ATTACHED) {
+          return json(200, failure(`At most ${MAX_ATTACHED} collections can be attached to one session.`))
+        }
+        const attached = setAttached(sessions, sessionId, [...current, collection])
+        return json(200, { ok: true, value: { attached } })
       }
       if (body.action === 'detach') {
         const sessionId = text(body.sessionId)
         if (!sessionId) return json(400, failure('sessionId is required to detach a knowledge base.'))
-        sessions.delete(sessionId)
-        return json(200, { ok: true, value: { attached: null } })
+        const one = text(body.collection)
+        // Without a collection name this detaches every attached collection.
+        const attached = one
+          ? setAttached(sessions, sessionId, attachedOf(sessions, sessionId).filter((name) => name !== one))
+          : setAttached(sessions, sessionId, [])
+        return json(200, { ok: true, value: { attached } })
       }
       if (body.action === 'status') {
         return json(200, {
           ok: true,
-          value: { attached: sessions.get(text(body.sessionId)) ?? null },
+          value: { attached: attachedOf(sessions, text(body.sessionId)) },
         })
       }
       return json(200, {
@@ -349,7 +384,7 @@ export function apply(ctx, config) {
   })
 
   // One dynamic prompt context per agent. The text is a function, so attaching or
-  // detaching later needs no re-registration, and a session without an attachment
+  // detaching later needs no re-registration, and a session without attachments
   // contributes an empty string where the text is placed.
   ctx.on('agent/created', ({ agent }) => {
     const prompt = agent?.ctx?.systemPrompt
@@ -357,10 +392,7 @@ export function apply(ctx, config) {
     prompt.context({
       name: 'dsh-milvus-kb',
       order: 500,
-      text: () => {
-        const collection = sessions.get(String(agent.id))
-        return collection ? buildAttachInstructions(collection) : ''
-      },
+      text: () => buildAttachInstructions(attachedOf(sessions, String(agent.id))),
     })
   })
 }
